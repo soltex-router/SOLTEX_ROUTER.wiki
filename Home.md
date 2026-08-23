@@ -5,7 +5,6 @@
 ### 1. Install Dependencies
 
 ```bash
-pip install solders requests
 pip install soltex-router
 ```
 
@@ -16,12 +15,19 @@ pip install soltex-router
 3. Click **"Issue API Key"**
 4. Copy your `SOLTEX_xxxxxxxx` key
 
+> ⚠️ IMPORTANT NOTE: Your agent's wallet needs 0 SOL - SOLTEX automatically sponsors all gas fees and ATA rent. Your wallet only needs to hold the tokens you want to swap (e.g., 10 USDC).
+> How Auto-Funding Works:
+>If your bot wallet has less than 0.005 SOL, SOLTEX automatically deposits 0.005 SOL to cover transaction costs. This funding remains in your wallet until depleted. SOLTEX will not send additional SOL until your balance drops below the 0.005 SOL threshold again.
+
+>⚠️ First Swap Behavior:
+> If your wallet starts with 0 SOL, the first swap may be dropped (not executed) while SOLTEX deposits the 0.005 SOL. Subsequent swaps will succeed normally. This is a one-time initialization cost.
+
 ### 3. First Swap
 
 ```python
 import logging
 from solders.keypair import Keypair
-from client import AgentRouter
+from soltex_router import AgentRouter
 
 logging.basicConfig(level=logging.INFO)
 
@@ -291,8 +297,8 @@ A: No. Server sponsors gas. However, receiving a NEW token type may require ~0.0
 **Q: What if Jito is down?**
 A: Automatic fallback to standard RPC. MEV protection is best-effort.
 
-**Q: Can I use this for arbitrage bots?**
-A: Yes. Typical latency: 500-800ms.
+Q: Can I use this for High-Frequency Arbitrage bots?
+A: No. SOLTEX is engineered for 100% gasless execution and MEV protection, not sub-second HFT. Because we route through backend gas-sponsors and the Jito Block Engine, typical latency is around 3-5 seconds. It is the perfect infrastructure for AI agents, DCA bots, and automated portfolio rebalancers where execution certainty and gas abstraction matter more than sheer speed.
 
 **Q: What happens if my swap fails on-chain?**
 A: Credits are refunded automatically within 10 minutes (minus 10k lamport spam penalty).
@@ -310,4 +316,3 @@ A: Yes. Dashboard → "Revoke Key". Remaining credits are non-refundable.
 ---
 
 **© SOLTEX ROUTER**
-
